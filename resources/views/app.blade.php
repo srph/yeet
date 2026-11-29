@@ -7,9 +7,17 @@
 
     {{-- Must already be "{page} - Yeet", same as the title callback in
          app.tsx. Inertia's <Head> only runs after mount (no SSR), so a
-         different order here flashes in the tab before React can correct it. --}}
+         different order here flashes in the tab before React can correct it.
+         /d/{id} renders 'home' with the row as a prop, and names the tab after
+         the video once it has a real title — same rule as pageTitle in
+         home.tsx. --}}
+    @php
+        $downloadTitle = $page['props']['download']['source_title'] ?? null;
+    @endphp
     <title inertia>{{ match ($page['component'] ?? '') {
-        'home' => 'Video Downloader - Yeet',
+        'home' => $downloadTitle && $downloadTitle !== 'Untitled'
+            ? "{$downloadTitle} - Yeet"
+            : 'Video Downloader - Yeet',
         'about' => 'About - Yeet',
         'dashboard/dashboard-login' => 'Login - Yeet',
         'dashboard/dashboard' => 'Control Panel - Yeet',

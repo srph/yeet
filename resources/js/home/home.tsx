@@ -127,6 +127,16 @@ export default function Home({ download }: { download?: DownloadMeta | null }) {
 
   const isTracking = Boolean(downloadMeta);
 
+  // Follows the live row, so a download opened before its probe lands picks
+  // up its name once yt-dlp reports it. "Untitled" is the placeholder POST
+  // stores until then (and yt-dlp's own fallback for a post with no title) —
+  // not a name worth putting in the tab. Mirrored in app.blade.php for the
+  // cold load.
+  const pageTitle =
+    downloadMeta && downloadMeta.source_title !== "Untitled"
+      ? downloadMeta.source_title
+      : "Video Downloader";
+
   return (
     // Every other page in this app opts back into scrolling the same way:
     // app.css sets body { overflow-hidden } globally, so a page's own root has
@@ -141,7 +151,7 @@ export default function Home({ download }: { download?: DownloadMeta | null }) {
         layoutScroll
         className="fixed inset-0 overflow-y-auto tracking-tight text-white"
       >
-        <Head title="Video Downloader" />
+        <Head title={pageTitle} />
 
         {/* The logo floats over that scroll, so on mobile tracking it needs a
             ground of its own — without one the plate slides up behind bare

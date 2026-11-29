@@ -188,6 +188,18 @@ it('opens a download at its shareable address', function () {
             ->where('download.status', $download->status));
 });
 
+it('names the tab after the download once it has a title', function () {
+    $titled = Download::factory()->create(['source_title' => 'Never Gonna <Give> You Up']);
+    $untitled = Download::factory()->create(['source_title' => 'Untitled']);
+
+    // Escaped, since the title is whatever the uploader typed.
+    $this->get("/d/{$titled->id}")
+        ->assertSee('<title inertia>Never Gonna &lt;Give&gt; You Up - Yeet</title>', false);
+
+    $this->get("/d/{$untitled->id}")
+        ->assertSee('<title inertia>Video Downloader - Yeet</title>', false);
+});
+
 it('404s a shareable address with no download behind it', function () {
     $this->get('/d/01jdx3k8m2q7v9r4t6w0y5zabc')->assertNotFound();
 });
