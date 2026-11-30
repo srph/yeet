@@ -153,7 +153,7 @@ export default function About() {
                   href={row.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex w-full items-center justify-between rounded-[14px] bg-neutral-900 px-4 py-[13px] text-left text-sm font-medium transition-colors duration-150 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-200"
+                  className="group flex w-full items-center justify-between rounded-[14px] bg-neutral-900 px-4 py-[13px] text-left text-sm font-medium transition-colors duration-150 hover:bg-neutral-800 hover:duration-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-200"
                 >
                   <span className="text-neutral-400">{row.kind}</span>
                   <span className="flex items-center gap-2 text-white transition-colors group-hover:text-blue-200">
