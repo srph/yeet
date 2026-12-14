@@ -71,3 +71,10 @@ npm run typecheck      # tsc
 npm run lint           # oxlint
 npm run format:check   # prettier (npm run format to fix)
 ```
+
+To see the dashboard, sign in with `php artisan dev:session [handle]`, not
+Discord. It only runs when `APP_ENV=local`, and it prints a session cookie
+(`yeet-session=…`). With curl, pass it as `-H "Cookie: …"`. In a browser,
+there must be no session cookie yet, because `document.cookie` can't replace
+an HttpOnly one. So open `/robots.txt` (static, sets no cookie), run
+`document.cookie = '<printed cookie>; path=/'`, then go to `/dashboard`.
