@@ -39,25 +39,20 @@ const HomeDownloadAudioPlayer = lazy(() =>
  */
 
 /**
- * The thumbnail develops instead of being swept by a shimmer: each status the
- * job reaches takes it a step closer to the picture, and Ready is the frame
- * coming into focus. Nothing loops — the status tag's dots are the only
- * motion that says "working", and the plate just records how far along it is.
- *
- * The scale-up while blurred is not decoration: blur samples past the edge of
- * the image and darkens the rim, so the frame is pushed in far enough for the
- * overflow-hidden plate to crop that halo off. It eases back as the blur
- * clears, which is what lets Ready read as a focus pull rather than a cut.
+ * The thumbnail waits dimmed and mostly grey, and Ready lifts it back to the
+ * full picture. No overlays, nothing loops, and the dim is the same for every
+ * waiting status — the status tag's dots are the only motion that says
+ * "working", so the plate never pretends to know how far along yt-dlp is.
  *
  * Ready deliberately has no ring or glow on the plate. Blue-200 is the "act"
  * accent, so it stays on what can be pressed — the play disc and the CTA.
  */
-const DEVELOP: Record<DownloadMeta["status"], string> = {
-  queued: "brightness-35 grayscale blur-md scale-108",
-  probing: "brightness-45 grayscale-80 blur-sm scale-106",
-  processing: "brightness-60 grayscale-45 blur-xs scale-104",
-  complete: "scale-102",
-  // No blur: a dead job isn't on its way anywhere, it's just out.
+const DIM: Record<DownloadMeta["status"], string> = {
+  queued: "brightness-55 grayscale-70",
+  probing: "brightness-55 grayscale-70",
+  processing: "brightness-55 grayscale-70",
+  complete: "",
+  // Darker than waiting: a dead job isn't on its way anywhere, it's just out.
   failed: "brightness-30 grayscale",
   expired: "brightness-30 grayscale",
 };
@@ -260,9 +255,9 @@ export const HomeDownloadTracking = ({
                 onLoad={() => setIsThumbnailShown(true)}
                 src={meta.source_thumbnail}
                 alt=""
-                className={`size-full object-cover transition-[filter,opacity,scale] duration-1400 ease-swoop ${
+                className={`size-full object-cover transition-[filter,opacity] duration-1000 ease-swoop ${
                   isThumbnailShown ? "" : "opacity-0"
-                } ${DEVELOP[status]}`}
+                } ${DIM[status]}`}
               />
             ) : (
               // X posts frequently have no thumbnail, and an mp3 has no video to
