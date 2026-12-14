@@ -1,8 +1,9 @@
-import { usePage } from "@inertiajs/react";
+import { Deferred, usePage } from "@inertiajs/react";
 import { DashboardCookieBanner } from "./dashboard-cookie-banner";
 import { DashboardDownloadsTable } from "./dashboard-downloads-table";
 import { DashboardShell } from "./dashboard-shell";
 import { DashboardViewsCard } from "./dashboard-views-card";
+import { DashboardYtDlpCard, type YtDlpVersions } from "./dashboard-ytdlp-card";
 
 type DownloadRow = {
   id: string;
@@ -42,6 +43,8 @@ type PageProps = {
   downloads: DownloadRow[];
   cookieHealth: CookieHealth | null;
   analytics: Analytics;
+  /** Deferred — undefined until the follow-up request lands. */
+  ytdlp?: YtDlpVersions;
   auth: {
     user: {
       name: string;
@@ -54,16 +57,17 @@ type PageProps = {
 };
 
 export default function Dashboard() {
-  const { downloads, cookieHealth, analytics, auth, flash } =
+  const { downloads, cookieHealth, analytics, ytdlp, auth, flash } =
     usePage<PageProps>().props;
 
   return (
     <DashboardShell user={auth.user} flash={flash}>
-      <main className="grid gap-1">
-        {/* Traffic is a summary, not an operational card — mb-3 on top of the
-            grid's gap-1 sets it apart from the two cards you act on. */}
-        <DashboardViewsCard analytics={analytics} className="mb-3" />
+      <main className="grid gap-4">
+        <DashboardViewsCard analytics={analytics} />
         <DashboardCookieBanner cookieHealth={cookieHealth} />
+        <Deferred data="ytdlp" fallback={<DashboardYtDlpCard />}>
+          <DashboardYtDlpCard ytdlp={ytdlp} />
+        </Deferred>
         <DashboardDownloadsTable downloads={downloads} />
       </main>
     </DashboardShell>

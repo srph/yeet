@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\DouyinCookies;
+use App\Services\YtDlpVersions;
 use App\Sources\DouyinSource;
 use App\Sources\FacebookSource;
 use App\Sources\SourceResolver;
@@ -43,6 +44,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(YtDlp::class, fn ($app) => new YtDlp(
             config('services.ytdlp.binary'),
             $app->make(SourceResolver::class),
+        ));
+
+        $this->app->singleton(YtDlpVersions::class, fn () => new YtDlpVersions(
+            config('services.ytdlp.binary'),
         ));
     }
 

@@ -4,6 +4,8 @@ use App\Jobs\CheckCookieHealth;
 use App\Models\CookieHealthCheck;
 use App\Models\User;
 use App\Services\CookieHealthInspector;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Socialite\Contracts\Provider;
@@ -95,6 +97,12 @@ it('rejects a Discord user outside the allowlist', function () {
 
 it('shows the dashboard and queues a manual cookie check', function () {
     Queue::fake();
+    // Pages live outside Inertia's default pages dir, so the deferred-prop
+    // reload's existence check — which `component(..., false)` can't reach —
+    // would fail on a file that's really there.
+    config(['inertia.testing.ensure_pages_exist' => false]);
+    Process::fake(['*' => Process::result('2026.07.04')]);
+    Http::fake(['api.github.com/*' => Http::response(['tag_name' => '2026.12.12'])]);
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -103,7 +111,12 @@ it('shows the dashboard and queues a manual cookie check', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('dashboard/dashboard', false)
             ->has('downloads')
-            ->where('cookieHealth', null));
+            ->where('cookieHealth', null)
+            ->missing('ytdlp')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('ytdlp.current', '2026.07.04')
+                ->where('ytdlp.latest', '2026.12.12')
+                ->where('ytdlp.outdated', true)));
 
     $this->actingAs($user)
         ->post('/dashboard/cookie-health')

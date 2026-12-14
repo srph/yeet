@@ -8,6 +8,7 @@ import {
   LayerCardContent,
   LayerCardSecondary,
 } from "@/components/layer-card/layer-card";
+import { formatDate, Spec } from "./dashboard-spec";
 
 type CookieHealth = {
   status: "healthy" | "unhealthy";
@@ -21,15 +22,6 @@ type CookieHealth = {
   checked_at: string;
 };
 
-const dateTime = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
-function formatDate(value: string | null) {
-  return value ? dateTime.format(new Date(value)) : "—";
-}
-
 function formatRelative(value: string | null) {
   if (!value) return "—";
 
@@ -38,30 +30,6 @@ function formatRelative(value: string | null) {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
   return formatDate(value);
-}
-
-function Spec({
-  label,
-  value,
-  bright,
-}: {
-  label: string;
-  value: string;
-  bright?: boolean;
-}) {
-  return (
-    <div className="flex items-baseline gap-2.5 py-1 text-[12.5px]">
-      <dt className="font-mono whitespace-nowrap uppercase tracking-wide text-neutral-500">
-        {label}
-      </dt>
-      <span className="h-px flex-1 self-center bg-[repeating-linear-gradient(90deg,var(--color-neutral-700)_0_2px,transparent_2px_5px)]" />
-      <dd
-        className={`whitespace-nowrap font-mono uppercase tracking-wide tabular-nums ${bright ? "text-white" : "text-neutral-300"}`}
-      >
-        {value}
-      </dd>
-    </div>
-  );
 }
 
 export function DashboardCookieBanner({

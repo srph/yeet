@@ -6,13 +6,14 @@ use App\Jobs\CheckCookieHealth;
 use App\Models\CookieHealthCheck;
 use App\Models\Download;
 use App\Services\SiteViewSummary;
+use App\Services\YtDlpVersions;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(SiteViewSummary $summary): Response
+    public function index(SiteViewSummary $summary, YtDlpVersions $versions): Response
     {
         $downloads = Download::query()
             ->latest()
@@ -36,6 +37,9 @@ class DashboardController extends Controller
             'downloads' => $downloads,
             'cookieHealth' => CookieHealthCheck::query()->latest('checked_at')->first(),
             'analytics' => $summary(),
+            // Deferred: an uncached load shells out to yt-dlp and calls
+            // GitHub, and the rest of the page shouldn't wait on either.
+            'ytdlp' => Inertia::defer(fn () => $versions()),
         ]);
     }
 
