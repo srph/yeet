@@ -103,7 +103,7 @@ function PlayerFallback({
   if (format === "mp3") {
     return (
       <div className="flex w-full flex-col" aria-hidden>
-        <div className="relative aspect-square w-53 max-w-full self-center overflow-hidden rounded-xl bg-neutral-800 shadow-[0_42px_80px_-32px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.05)]">
+        <div className="relative aspect-square w-53 max-w-full self-center overflow-hidden rounded-xl bg-neutral-800 shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_42px_80px_-32px_rgba(0,0,0,0.95)]">
           {thumbnail ? (
             <img src={thumbnail} alt="" className="size-full object-cover" />
           ) : null}
@@ -115,7 +115,7 @@ function PlayerFallback({
   return (
     <div
       aria-hidden
-      className="aspect-video w-full overflow-hidden rounded-2xl bg-neutral-800 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.06)]"
+      className="aspect-video w-full overflow-hidden rounded-2xl bg-neutral-800 shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_40px_90px_-30px_rgba(0,0,0,0.95)]"
     >
       {thumbnail ? (
         <img src={thumbnail} alt="" className="size-full object-cover" />
@@ -242,7 +242,7 @@ export const HomeDownloadTracking = ({
             href={meta.source_url}
             target="_blank"
             rel="noreferrer"
-            className="group relative block aspect-video w-full overflow-hidden rounded-2xl bg-neutral-800 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.06)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-200"
+            className="group relative block aspect-video w-full overflow-hidden rounded-2xl bg-neutral-800 shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_40px_90px_-30px_rgba(0,0,0,0.95)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-200"
           >
             {meta.source_thumbnail ? (
               <img
