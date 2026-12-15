@@ -186,20 +186,11 @@ function SpecNumber({
   );
 }
 
-function AnimatedSpec({
-  row,
-  entering,
-  delay,
-}: {
-  row: SpecRow;
-  entering: boolean;
-  delay: number;
-}) {
+function AnimatedSpec({ row, entering }: { row: SpecRow; entering: boolean }) {
   const reduce = useReducedMotion();
   const present = useIsPresent();
-  // Keep each row's arrival beat when polling or a sibling changes the list.
-  const [entry] = useState({ reveal: entering, delay });
-  const d = reduce ? 0 : entry.delay;
+  // Latch on mount, so polling or a sibling changing the list never replays it.
+  const [reveal] = useState(entering);
   const timing = (duration: number, delay = 0) => ({
     duration: reduce ? 0 : duration,
     delay: reduce ? 0 : delay,
@@ -209,7 +200,7 @@ function AnimatedSpec({
   return (
     <motion.div
       initial={{ height: 0 }}
-      animate={{ height: "auto", transition: timing(0.24, d) }}
+      animate={{ height: "auto", transition: timing(0.24) }}
       exit={{ height: 0, transition: timing(0.26, 0.26) }}
       // overflow-hidden clips at the padding edge, so the side gutter is what
       // lets a flush-right link's focus outline (2px + 1px offset) show.
@@ -217,7 +208,7 @@ function AnimatedSpec({
     >
       <motion.div
         initial={{ opacity: row.stacked ? 0 : 1 }}
-        animate={{ opacity: 1, transition: timing(0.3, d + 0.12) }}
+        animate={{ opacity: 1, transition: timing(0.3, 0.12) }}
         exit={{ opacity: 0, transition: timing(0.18, 0.16) }}
         className={
           row.stacked
@@ -227,7 +218,7 @@ function AnimatedSpec({
       >
         <motion.dt
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: timing(0.16, d + 0.06) }}
+          animate={{ opacity: 1, transition: timing(0.16, 0.06) }}
           className={
             row.stacked
               ? "mb-1 text-neutral-600"
@@ -242,7 +233,7 @@ function AnimatedSpec({
             initial={{ transform: "translateY(-3px) scaleX(0)" }}
             animate={{
               transform: "translateY(-3px) scaleX(1)",
-              transition: timing(0.38, d + 0.08),
+              transition: timing(0.38, 0.08),
             }}
             exit={{
               transform: "translateY(-3px) scaleX(0)",
@@ -257,18 +248,22 @@ function AnimatedSpec({
           initial={{ opacity: 0 }}
           animate={{
             opacity: 1,
-            transition: timing(0.16, d + (row.number ? 0.09 : 0.22)),
+            transition: timing(0.16, row.number ? 0.09 : 0.22),
           }}
           className={`${row.stacked ? "leading-snug break-all" : `whitespace-nowrap font-mono tracking-wide tabular-nums ${row.uppercase === false ? "normal-case" : "uppercase"}`} ${row.bright ? "text-white" : "text-neutral-400"}`}
         >
           {row.number ? (
             <SpecNumber
               number={row.number}
-              reveal={entry.reveal}
-              delay={d + 0.09}
+              reveal={reveal}
+              delay={reduce ? 0 : 0.09}
             />
           ) : typeof row.value === "string" && !row.stacked ? (
-            <SpecText text={row.value} reveal={entry.reveal} delay={d + 0.22} />
+            <SpecText
+              text={row.value}
+              reveal={reveal}
+              delay={reduce ? 0 : 0.22}
+            />
           ) : (
             row.value
           )}
@@ -373,7 +368,9 @@ export function HomeDownloadSpecs({ meta }: { meta: DownloadMeta }) {
   // Which rows just appeared, diffed against the last set seen. Held in state
   // (React's "previous value" pattern) so render never reads a ref; it's only
   // right on the render that adds a row, which is all it needs to be, since
-  // AnimatedSpec latches `entering` and `delay` on mount.
+  // AnimatedSpec latches `entering` on mount. Rows that arrive together come
+  // from one status change (Took, Size and Name all land on complete), so they
+  // move as one group on the same beat rather than cascading.
   const ids = rows.map((row) => row.id);
   const idsKey = ids.join(" ");
   const [seen, setSeen] = useState({
@@ -397,7 +394,6 @@ export function HomeDownloadSpecs({ meta }: { meta: DownloadMeta }) {
           key={row.id}
           row={row}
           entering={entering.includes(row.id)}
-          delay={Math.max(0, entering.indexOf(row.id)) * 0.11}
         />
       ))}
     </AnimatePresence>
