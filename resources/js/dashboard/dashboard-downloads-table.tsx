@@ -312,7 +312,7 @@ export function DashboardDownloadsTable({
               </table>
             </div>
 
-            <div className="mt-1 flex items-center justify-between border-t border-neutral-800 px-1 pt-3 text-xs text-neutral-600">
+            <div className="flex items-center justify-between border-t border-neutral-800 px-1 pt-3 text-xs text-neutral-600">
               <span>
                 <span className="font-semibold text-neutral-300">
                   {downloads.length}
