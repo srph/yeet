@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button/button";
 import { Chip } from "@/components/chip/chip";
@@ -8,14 +8,18 @@ import {
   LayerCardContent,
   LayerCardSecondary,
 } from "@/components/layer-card/layer-card";
-import { formatDate, Spec } from "./dashboard-spec";
+import { useNow } from "@/hooks/use-now";
+import { formatDate, formatRelative, Spec } from "./dashboard-spec";
+import { useQueuedCheck } from "./use-queued-check";
 
 export type YtDlpVersions = {
   current: string | null;
   latest: string | null;
   latest_url: string | null;
   latest_released_at: string | null;
+  latest_error: string | null;
   outdated: boolean;
+  checked_at: string | null;
   binary: string;
   hostname: string;
   app_path: string;
@@ -30,20 +34,30 @@ Update it and confirm YouTube works:
 1. SSH into the server (hostname \`${v.hostname}\`) as forge.
 2. Run \`sudo ${v.binary} -U\`. The binary is root-owned, so this needs sudo — ask me for the password rather than guessing. If it says yt-dlp was installed another way (pip, brew), update it that way instead.
 3. Check \`${v.binary} --version\` prints ${v.latest}.
-4. In ${v.app_path}, run \`php artisan ytdlp:check --probe\` and confirm the probe reports \`ok: yes\`.
+4. In ${v.app_path}, run \`php artisan ytdlp:versions\` so the dashboard shows the new version, then \`php artisan ytdlp:check --probe\` and confirm the probe reports \`ok: yes\`.
 
 No queue worker restart is needed — each download job runs the binary fresh.`;
 }
 
-export function DashboardYtDlpCard({ ytdlp }: { ytdlp?: YtDlpVersions }) {
+/** The daily check runs at 04:00; two missed runs means the scheduler is down. */
+const STALE_AFTER_MS = 48 * 60 * 60 * 1000;
+
+export function DashboardYtDlpCard({ ytdlp }: { ytdlp: YtDlpVersions | null }) {
+  const check = useQueuedCheck("/dashboard/ytdlp", "ytdlp", ytdlp?.checked_at);
+  const now = useNow(60_000);
   const known = ytdlp?.current != null && ytdlp.latest != null;
+  const stale =
+    ytdlp?.checked_at != null &&
+    now - new Date(ytdlp.checked_at).getTime() > STALE_AFTER_MS;
   const [label, variant] = !ytdlp
-    ? (["Checking…", "default"] as const)
-    : !known
-      ? (["Unknown", "default"] as const)
-      : ytdlp.outdated
-        ? (["Update available", "danger"] as const)
-        : (["Up to date", "success"] as const);
+    ? (["Not checked", "default"] as const)
+    : ytdlp.outdated
+      ? (["Update available", "danger"] as const)
+      : !known
+        ? (["Unknown", "default"] as const)
+        : stale
+          ? (["Stale", "default"] as const)
+          : (["Up to date", "success"] as const);
 
   return (
     <section>
@@ -59,12 +73,41 @@ export function DashboardYtDlpCard({ ytdlp }: { ytdlp?: YtDlpVersions }) {
             </Chip>
           </div>
 
-          {ytdlp?.outdated ? <UpdateDialog ytdlp={ytdlp} /> : null}
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="xs"
+              variant={ytdlp?.outdated ? "outline" : undefined}
+              onClick={check.queue}
+              disabled={check.busy}
+              className="group shrink-0"
+            >
+              <RefreshCw
+                size={12}
+                className={
+                  check.busy
+                    ? "animate-spin"
+                    : "group-hover:animate-spin-once group-focus-visible:animate-spin-once"
+                }
+              />
+              {check.submitting
+                ? "Queueing…"
+                : check.waiting
+                  ? "Waiting…"
+                  : "Check now"}
+            </Button>
+            {ytdlp?.outdated ? <UpdateDialog ytdlp={ytdlp} /> : null}
+          </div>
         </LayerCardSecondary>
 
         <LayerCardContent>
           <dl className="grid grid-cols-1 gap-x-8 gap-y-0.5 px-1 py-1 sm:grid-cols-2">
-            <Spec label="Installed" value={ytdlp?.current ?? "—"} bright />
+            <Spec
+              label="Last checked"
+              value={formatRelative(ytdlp?.checked_at ?? null)}
+              bright
+            />
+            <Spec label="Installed" value={ytdlp?.current ?? "—"} />
             <Spec label="Latest" value={ytdlp?.latest ?? "—"} />
             <Spec
               label="Released"

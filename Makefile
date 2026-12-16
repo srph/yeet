@@ -18,7 +18,7 @@ install:
 	php artisan migrate
 	php artisan ytdlp:douyin --graceful
 
-# Server, downloads queue, logs and vite together — see `dev` in composer.json.
+# Server, downloads + maintenance queues, logs and vite together — see `dev` in composer.json.
 start:
 	composer dev
 

@@ -1,4 +1,4 @@
-import { Deferred, usePage } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 import { DashboardCookieBanner } from "./dashboard-cookie-banner";
 import { DashboardDownloadsTable } from "./dashboard-downloads-table";
 import { DashboardShell } from "./dashboard-shell";
@@ -43,8 +43,8 @@ type PageProps = {
   downloads: DownloadRow[];
   cookieHealth: CookieHealth | null;
   analytics: Analytics;
-  /** Deferred — undefined until the follow-up request lands. */
-  ytdlp?: YtDlpVersions;
+  /** Null until the first check (scheduler, ytdlp:versions or Check now). */
+  ytdlp: YtDlpVersions | null;
   auth: {
     user: {
       name: string;
@@ -65,9 +65,7 @@ export default function Dashboard() {
       <main className="grid gap-4">
         <DashboardViewsCard analytics={analytics} />
         <DashboardCookieBanner cookieHealth={cookieHealth} />
-        <Deferred data="ytdlp" fallback={<DashboardYtDlpCard />}>
-          <DashboardYtDlpCard ytdlp={ytdlp} />
-        </Deferred>
+        <DashboardYtDlpCard ytdlp={ytdlp} />
         <DashboardDownloadsTable downloads={downloads} />
       </main>
     </DashboardShell>

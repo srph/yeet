@@ -34,6 +34,17 @@ inherit a PATH containing homebrew.
 make start
 ```
 
+### Production workers and scheduler
+
+Two queue workers, so a dashboard check never waits behind a download:
+
+- `downloads` — `ProcessDownload`, `CheckCookieHealth`
+- `maintenance` — `CheckYtDlpVersions` (the dashboard's yt-dlp Check now)
+
+Plus the scheduler (`php artisan schedule:run` every minute), which prunes
+downloads, probes cookies weekly, and runs `ytdlp:versions` daily. The
+dashboard's yt-dlp card only reads what that last run stored.
+
 ## YouTube cookies (production)
 
 YouTube bot-checks bare datacenter IPs. Without cookies, probe/download fails with:
@@ -96,7 +107,8 @@ Exit non-zero if the file is missing/unreadable, has no YouTube cookies, or
 
 Cookies go stale or YouTube invalidates the session. Re-export from the same
 throwaway profile, replace the server file, no code change needed. Also keep
-yt-dlp updated (`yt-dlp -U`).
+yt-dlp updated (`yt-dlp -U`, then `php artisan ytdlp:versions` so the
+dashboard shows it).
 
 ## Douyin cookies
 

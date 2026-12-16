@@ -32,5 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/cookie-health', [DashboardController::class, 'checkCookies'])
         ->name('dashboard.cookie-health');
+    Route::post('/dashboard/ytdlp', [DashboardController::class, 'checkYtDlp'])
+        ->name('dashboard.ytdlp');
     Route::post('/logout', [DiscordAuthController::class, 'logout'])->name('logout');
 });

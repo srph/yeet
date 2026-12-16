@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\CheckCookieHealth;
+use App\Jobs\CheckYtDlpVersions;
 use App\Models\CookieHealthCheck;
 use App\Models\Download;
 use App\Services\SiteViewSummary;
@@ -37,9 +38,8 @@ class DashboardController extends Controller
             'downloads' => $downloads,
             'cookieHealth' => CookieHealthCheck::query()->latest('checked_at')->first(),
             'analytics' => $summary(),
-            // Deferred: an uncached load shells out to yt-dlp and calls
-            // GitHub, and the rest of the page shouldn't wait on either.
-            'ytdlp' => Inertia::defer(fn () => $versions()),
+            // A cache read and a stat — the slow check runs on the scheduler.
+            'ytdlp' => $versions->snapshot(),
         ]);
     }
 
@@ -48,5 +48,12 @@ class DashboardController extends Controller
         CheckCookieHealth::dispatch();
 
         return back()->with('success', 'Cookie healthcheck queued.');
+    }
+
+    public function checkYtDlp(): RedirectResponse
+    {
+        CheckYtDlpVersions::dispatch();
+
+        return back()->with('success', 'yt-dlp check queued.');
     }
 }

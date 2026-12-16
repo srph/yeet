@@ -1,9 +1,11 @@
 <?php
 
 use App\Jobs\CheckCookieHealth;
+use App\Jobs\CheckYtDlpVersions;
 use App\Models\CookieHealthCheck;
 use App\Models\User;
 use App\Services\CookieHealthInspector;
+use App\Services\YtDlpVersions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
@@ -97,12 +99,14 @@ it('rejects a Discord user outside the allowlist', function () {
 
 it('shows the dashboard and queues a manual cookie check', function () {
     Queue::fake();
-    // Pages live outside Inertia's default pages dir, so the deferred-prop
-    // reload's existence check — which `component(..., false)` can't reach —
-    // would fail on a file that's really there.
+    // Pages live outside Inertia's default pages dir; `component(..., false)`
+    // skips the existence check.
     config(['inertia.testing.ensure_pages_exist' => false]);
     Process::fake(['*' => Process::result('2026.07.04')]);
     Http::fake(['api.github.com/*' => Http::response(['tag_name' => '2026.12.12'])]);
+    app(YtDlpVersions::class)->refresh();
+    // From here on, a page load must not call GitHub.
+    Http::fake(fn () => throw new RuntimeException('the dashboard must not call GitHub'));
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -112,11 +116,10 @@ it('shows the dashboard and queues a manual cookie check', function () {
             ->component('dashboard/dashboard', false)
             ->has('downloads')
             ->where('cookieHealth', null)
-            ->missing('ytdlp')
-            ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->where('ytdlp.current', '2026.07.04')
-                ->where('ytdlp.latest', '2026.12.12')
-                ->where('ytdlp.outdated', true)));
+            ->where('ytdlp.current', '2026.07.04')
+            ->where('ytdlp.latest', '2026.12.12')
+            ->where('ytdlp.outdated', true)
+            ->has('ytdlp.checked_at'));
 
     $this->actingAs($user)
         ->post('/dashboard/cookie-health')
@@ -146,4 +149,33 @@ it('records a successful cookie healthcheck', function () {
         ->status->toBe('healthy')
         ->cookie_count->toBe(12)
         ->cookie_file_fingerprint->toBe(str_repeat('a', 64));
+});
+
+it('shows an unchecked yt-dlp card without calling GitHub', function () {
+    config(['inertia.testing.ensure_pages_exist' => false]);
+    Http::preventStrayRequests();
+
+    $this->actingAs(User::factory()->create())
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('ytdlp', null));
+});
+
+it('queues a yt-dlp check on its own queue', function () {
+    Queue::fake();
+
+    $this->actingAs(User::factory()->create())
+        ->post('/dashboard/ytdlp')
+        ->assertRedirect()
+        ->assertSessionHas('success', 'yt-dlp check queued.');
+
+    Queue::assertPushedOn('maintenance', CheckYtDlpVersions::class);
+});
+
+it('requires login to queue a yt-dlp check', function () {
+    Queue::fake();
+
+    $this->post('/dashboard/ytdlp')->assertRedirect('/login');
+
+    Queue::assertNothingPushed();
 });

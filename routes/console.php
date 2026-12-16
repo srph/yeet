@@ -12,3 +12,6 @@ Schedule::command('downloads:prune')->hourly()->withoutOverlapping();
 Schedule::job(new CheckCookieHealth)
     ->weeklyOn(1, '03:00')
     ->withoutOverlapping();
+
+// Installed vs. latest yt-dlp. The dashboard only reads what this stores.
+Schedule::command('ytdlp:versions')->dailyAt('04:00')->withoutOverlapping();

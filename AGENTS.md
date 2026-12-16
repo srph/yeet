@@ -2,18 +2,18 @@
 
 Download videos from YouTube, Twitter, Facebook, TikTok, and Douyin as mp3/mp4.
 
-Laravel + Inertia + React. Extraction via `yt-dlp` (`app/Sources/YtDlp.php`). Jobs on the `downloads` queue.
+Laravel + Inertia + React. Extraction via `yt-dlp` (`app/Sources/YtDlp.php`). Jobs on the `downloads` queue; dashboard checks on `maintenance`.
 
 ## Starting
 
 ```sh
 make install   # deps, .env, migrations, Douyin cookies — safe to re-run
-make start     # app, downloads queue, logs, vite
+make start     # app, downloads + maintenance queues, logs, vite
 ```
 
 ## Stack
 
-- **Backend:** Laravel, Postgres, queue jobs (`downloads`)
+- **Backend:** Laravel, Postgres, queue jobs (`downloads`, `maintenance`)
 - **Frontend:** Inertia + React + Vite, React Query, Tailwind
 - **Extraction:** `yt-dlp` + `ffmpeg`
 - **Storage:** S3-compatible object storage
